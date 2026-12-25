@@ -1,5 +1,6 @@
 import {
   DEVIN_PROVIDER_ID,
+  WINDSURF_PROVIDER_ID,
   DEVIN_COMPACTION_OPTION,
   DEVIN_HOST_AGENT_OPTION,
 } from "./shared.js"
@@ -186,10 +187,17 @@ function closeEventSource(source: unknown, iterator?: AsyncIterator<unknown>): v
 }
 
 function markCompactionAndOptions(
-  event: { sessionID: string; options?: Record<string, unknown> },
+  event: { sessionID: string; model?: { providerID?: string }; options?: Record<string, unknown> },
   isCompaction: boolean,
 ): void {
   markCompactionSession(event.sessionID, isCompaction)
+  // Provider guard (mirrors the v1 chat.params hook): only devin/windsurf
+  // requests may carry these options. Writing them unconditionally leaks
+  // `opencodeCompaction`/`opencodeHostAgent` into every provider's request
+  // body, and strict providers reject it with HTTP 400
+  // "Unsupported parameter: opencodeCompaction".
+  const providerID = event.model?.providerID
+  if (providerID !== DEVIN_PROVIDER_ID && providerID !== WINDSURF_PROVIDER_ID) return
   // Keep the request-local flag authoritative. Explicit false prevents a
   // concurrent title/generate/primary request for the same session from
   // inheriting the process-wide fallback marker. Frozen host objects keep
@@ -469,7 +477,9 @@ const plugin: Plugin2 & { server: typeof DevinPlugin } = {
     await track(
       ctx.session.hook("context", async (event) => {
         markCompactionAndOptions(event, event.agent === "compaction")
-        writeSessionOption(event, DEVIN_HOST_AGENT_OPTION, event.agent)
+        const providerID = event.model?.providerID
+        if (providerID === DEVIN_PROVIDER_ID || providerID === WINDSURF_PROVIDER_ID)
+          writeSessionOption(event, DEVIN_HOST_AGENT_OPTION, event.agent)
         await rememberSessionDirectory(event.sessionID)
       }),
     )

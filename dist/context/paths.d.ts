@@ -1,0 +1,23 @@
+export declare const HOST_PATH_BRIDGE: unique symbol;
+export type OpenCodePathBridge = {
+    projectConfigDirs: (workspaceRoot: string) => string[];
+    globalConfigDirs: () => string[];
+    globalDataDir?: () => string;
+    globalCacheDir?: () => string;
+    configFileNames?: string[];
+};
+export declare function opencodeProjectConfigDirs(workspaceRoot: string): string[];
+export declare function opencodeGlobalConfigDirs(): string[];
+export declare function opencodeConfigFileNames(): string[];
+export declare function setHostCacheDirOverride(dir: string | undefined): void;
+export declare function getHostCacheDirOverride(): string | undefined;
+export declare function resolveHostCacheDir(env?: NodeJS.ProcessEnv): string;
+export declare function opencodeGlobalConfigDir(): string;
+export declare function opencodeGlobalCacheDir(): string;
+export declare function opencodeGlobalDataDir(env?: NodeJS.ProcessEnv): string;
+export declare function hostGlobalDataDir(env?: NodeJS.ProcessEnv): string;
+export declare function hostPlansDir(_workspaceRoot?: string): string;
+export declare function slugifyWorkspacePath(workspaceRoot: string): string;
+export declare function opencodeProjectDir(workspaceRoot: string): string;
+export declare function ensureOpencodeProjectDir(workspaceRoot: string): string;
+export declare function resolveHomeRelative(p: string): string;
